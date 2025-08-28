@@ -1,4 +1,5 @@
 const mqtt = require('mqtt');
+const logger = require('roarr').Roarr;
 const TelegramBot = require('node-telegram-bot-api');
 const { parseMessage } = require("./lib/parse-input");
 const {
@@ -12,11 +13,11 @@ const bot = new TelegramBot(BOT_TOKEN, { polling: true });
 let currentChatId = null;
 
 const mqClient = mqtt.connect(MQ_URL);
-console.log("Connected to MQTT broker");
+logger.info("Connected to MQTT broker");
 
 mqClient.subscribe(HOUSE_FEEDBACK_TOPIC, (err) => {
   if (!err) {
-    console.log(`Subscribed to ${HOUSE_FEEDBACK_TOPIC}`);
+    logger.info(`Subscribed to ${HOUSE_FEEDBACK_TOPIC}`);
   }
 });
 
@@ -28,17 +29,18 @@ bot.onText(/(.+)/, (msg) => {
       noDeviceAction(currentChatId);
       return;
     }
-    mqClient.publish(HOUSE_CMD_TOPIC, JSON.stringify(command));
-    console.log('Command sent to queue');
+    const strCommand = JSON.stringify(command);
+    mqClient.publish(HOUSE_CMD_TOPIC, strCommand);
+    logger.info(`Command "${strCommand}" sent to ${HOUSE_CMD_TOPIC} queue`);
   }).catch(err => {
-    console.log('ERROR:', err);
+    logger.error('ERROR:', err);
   });
 })
 
 mqClient.on('message', (topic, message) => {
   if (!currentChatId) return;
   if (topic === HOUSE_FEEDBACK_TOPIC) {
-    console.log(`Message received: ${message}. Sending to Telegram chat`);
+    logger.info(`Message received: ${message}. Sending to Telegram chat`);
     bot.sendMessage(currentChatId, message)
   }
 });

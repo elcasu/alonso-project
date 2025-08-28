@@ -7,8 +7,13 @@
     "lib": "lib"
   },
   "scripts": {
+    "dev": "ROARR_LOG=true node index.js | npx roarr pretty-print",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "elcasu",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "@roarr/cli": "^5.12.4",
+    "roarr": "^7.21.1"
+  }
 }

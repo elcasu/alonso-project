@@ -1,3 +1,4 @@
+const { mqtt } = require('aws-crt');
 const { DeviceService } = require("../core/ports");
 const {
   CMD_TURN_ON,
@@ -12,11 +13,15 @@ class MqttDeviceService extends DeviceService {
   }
 
   async turnOn(deviceId, opts = {}) {
-    this.mqttClient.publish(process.env.MQTT_COMMAND_TOPIC, JSON.stringify({
-      action: CMD_TURN_ON,
-      deviceId,
-      meta: opts,
-    }));
+    try {
+      this.mqttClient.publish(process.env.MQTT_COMMAND_TOPIC, JSON.stringify({
+        action: CMD_TURN_ON,
+        deviceId,
+        meta: opts,
+      }), mqtt.QoS.AtLeastOnce);
+    } catch (err) {
+      console.error("Error: ", err);
+    }
   }
 
   async turnOff(deviceId, opts = {}) {
@@ -24,16 +29,15 @@ class MqttDeviceService extends DeviceService {
       action: CMD_TURN_OFF,
       deviceId,
       meta: opts,
-    }));
+    }), mqtt.QoS.AtLeastOnce);
   }
 
   async getStatus(deviceId, opts = {}) {
-    console.log('OPTS --->', opts);
     this.mqttClient.publish(process.env.MQTT_COMMAND_TOPIC, JSON.stringify({
       action: CMD_STATUS,
       deviceId,
       meta: opts,
-    }));
+    }), mqtt.QoS.AtLeastOnce);
   }
 }
 

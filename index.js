@@ -1,50 +1,44 @@
+require('dotenv').config();
 const mqtt = require('mqtt');
 const logger = require('roarr').Roarr;
 const TelegramBot = require('node-telegram-bot-api');
-const { parseMessage } = require("./lib/parse-input");
-const {
-  BOT_TOKEN,
-  MQ_URL,
-  HOUSE_CMD_TOPIC,
-  HOUSE_FEEDBACK_TOPIC,
-} = require("./constants");
+const MqttDeviceService = require("./adapters/mqttDeviceService");
+const TelegramNotifier = require("./adapters/telegramNotifier");
+const CommandProcessor = require("./core/commands");
+const setupTelegram = require("./interfaces/telegramListener");
 
-const bot = new TelegramBot(BOT_TOKEN, { polling: true });
-let currentChatId = null;
-
-const mqClient = mqtt.connect(MQ_URL);
-logger.info("Connected to MQTT broker");
-
-mqClient.subscribe(HOUSE_FEEDBACK_TOPIC, (err) => {
-  if (!err) {
-    logger.info(`Subscribed to ${HOUSE_FEEDBACK_TOPIC}`);
-  }
-});
-
-bot.onText(/(.+)/, (msg) => {
-  parseMessage(msg.text).then((command) => {
-    currentChatId = msg.chat.id;
-    // check that the device has been recognized
-    if (!command.device || command.device === 'none_specified') {
-      noDeviceAction(currentChatId);
-      return;
-    }
-    const strCommand = JSON.stringify(command);
-    mqClient.publish(HOUSE_CMD_TOPIC, strCommand);
-    logger.info(`Command "${strCommand}" sent to ${HOUSE_CMD_TOPIC} queue`);
-  }).catch(err => {
-    logger.error('ERROR:', err);
+async function main() {
+  const mqttClient = mqtt.connect(process.env.MQ_URL);
+  mqttClient.on('connect', () => {
+    logger.info("Connected to MQTT broker");
   });
-})
+  const deviceService = new MqttDeviceService(mqttClient);
+  const bot = new TelegramBot(process.env.BOT_TOKEN, { polling: true });
+  const notifier = new TelegramNotifier(bot);
+  const processor = new CommandProcessor({ deviceService, notifier })
 
-mqClient.on('message', (topic, message) => {
-  if (!currentChatId) return;
-  if (topic === HOUSE_FEEDBACK_TOPIC) {
-    logger.info(`Message received: ${message}. Sending to Telegram chat`);
-    bot.sendMessage(currentChatId, message)
-  }
-});
+  mqttClient.subscribe(process.env.MQTT_FEEDBACK_TOPIC, (err) => {
+    if (err) {
+      logger.error(`Error connecting to feedback topic: ${err}`);
+    }
+  });
 
-function noDeviceAction(chatId) {
-  bot.sendMessage(chatId, "Necesito mayor detalle acerca del dispositivo a controlar");
+  mqttClient.on("message", (topic, buf) => {
+    try {
+      console.log('BUF ->>', buf.toString());
+      const msg = JSON.parse(buf.toString());
+      console.log('Feedback --->>>', msg);
+      if (msg.meta && msg.meta.requestId) {
+        processor.replyToPending(msg.meta.requestId, msg);
+      } else {
+        console.log(`Feedback recibido: ${msg}`);
+      }
+    } catch(err) {
+      console.error(`Parsing message error: ${err}`);
+    }
+  });
+
+  setupTelegram(bot, processor);
 }
+
+main();

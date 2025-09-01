@@ -10,21 +10,7 @@ async function setupTelegram(bot, commandProcessor) {
       console.log('COMMAND -->', command);
 
       const context = { userId: chatId };
-      const result = await commandProcessor.handle(command, context);
-
-      // This is the case where we get a promise. i.e. waiting response
-      // from device.
-      if (result && typeof result.then === "function") {
-        await bot.sendMessage(chatId, "Esperando respuesta del dispositivo...");
-        try {
-          const resolved = await result;
-          await bot.sendMessage(chatId, `Respuesta del dispositivo: ${JSON.stringify(resolved)}`);
-        } catch(err) {
-          await bot.sendMessage(chatId, `Error: ${err.message}`);
-        }
-      } else {
-        await bot.sendMessage(chatId, `Comando enviado al dispositivo: ${JSON.stringify(result)}`);
-      }
+      commandProcessor.handle(command, context);
     } catch(err) {
       logger.error(`Telegram listener error: ${err}`)
     }

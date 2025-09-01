@@ -1,6 +1,6 @@
 require('dotenv').config();
 const mqtt = require('mqtt');
-const logger = require('roarr').Roarr;
+// const logger = require('roarr').Roarr;
 const TelegramBot = require('node-telegram-bot-api');
 const MqttDeviceService = require("./adapters/mqttDeviceService");
 const TelegramNotifier = require("./adapters/telegramNotifier");
@@ -10,7 +10,7 @@ const setupTelegram = require("./interfaces/telegramListener");
 async function main() {
   const mqttClient = mqtt.connect(process.env.MQ_URL);
   mqttClient.on('connect', () => {
-    logger.info("Connected to MQTT broker");
+    console.log("Connected to MQTT broker");
   });
   const deviceService = new MqttDeviceService(mqttClient);
   const bot = new TelegramBot(process.env.BOT_TOKEN, { polling: true });
@@ -19,7 +19,7 @@ async function main() {
 
   mqttClient.subscribe(process.env.MQTT_FEEDBACK_TOPIC, (err) => {
     if (err) {
-      logger.error(`Error connecting to feedback topic: ${err}`);
+      console.error(`Error connecting to feedback topic: ${err}`);
     }
   });
 

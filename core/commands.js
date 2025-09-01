@@ -16,38 +16,31 @@ class CommandProcessor {
   }
 
   async handle(command, context = {}) {
+    const reqId = uuidv4();
+    const promise = new Promise((resolve, reject) => {
+      this.pending.set(reqId, { resolve, reject, context });
+
+      setTimeout(() => {
+        if (this.pending.has(reqId)) {
+          this.pending.delete(reqId);
+          console.error("Timeout waiting for device");
+        }
+      }, PENDING_TIMEOUT);
+    });
     switch(command.action) {
       case CommandProcessor.CMD_TURN_ON:
-        await this.deviceService.turnOn(command.deviceId);
-        return {
-          ok: true,
-          action: CommandProcessor.CMD_TURN_ON,
-          deviceId: command.deviceId,
-        }
+        await this.deviceService.turnOn(command.deviceId, { requestId: reqId });
+        break;
       case CommandProcessor.CMD_TURN_OFF:
-        await this.deviceService.turnOff(command.deviceId);
-        return {
-          ok: true,
-          action: CommandProcessor.CMD_TURN_OFF,
-          deviceId: command.deviceId,
-        }
+        await this.deviceService.turnOff(command.deviceId, { requestId: reqId });
+        break;
       case CommandProcessor.CMD_STATUS:
-        const reqId = uuidv4();
-        const promise = new Promise((resolve, reject) => {
-          this.pending.set(reqId, { resolve, reject, context });
-
-          setTimeout(() => {
-            if (this.pending.has(reqId)) {
-              this.pending.delete(reqId);
-              console.error("Timeout waiting for device");
-            }
-          }, PENDING_TIMEOUT);
-        });
         await this.deviceService.getStatus(command.deviceId, { requestId: reqId });
-        return promise;
+        break;
       default:
-        console.error("Unknown command");
+        throw new Error("Unknown command");
     }
+    return promise;
   }
 
   replyToPending(requestId, payload) {

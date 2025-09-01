@@ -1,10 +1,6 @@
-const { mqtt } = require('aws-crt');
-const { DeviceService } = require("../core/ports");
-const {
-  CMD_TURN_ON,
-  CMD_TURN_OFF,
-  CMD_STATUS,
-} = require("../core/commands");
+import { mqtt } from "aws-crt";
+import { DeviceService } from "../core/ports.js";
+import CommandProcessor from "../core/commands.js";
 
 class MqttDeviceService extends DeviceService {
   constructor(mqttClient) {
@@ -15,7 +11,7 @@ class MqttDeviceService extends DeviceService {
   async turnOn(deviceId, opts = {}) {
     try {
       this.mqttClient.publish(process.env.MQTT_COMMAND_TOPIC, JSON.stringify({
-        action: CMD_TURN_ON,
+        action: CommandProcessor.CMD_TURN_ON,
         deviceId,
         meta: opts,
       }), mqtt.QoS.AtLeastOnce);
@@ -26,7 +22,7 @@ class MqttDeviceService extends DeviceService {
 
   async turnOff(deviceId, opts = {}) {
     this.mqttClient.publish(process.env.MQTT_COMMAND_TOPIC, JSON.stringify({
-      action: CMD_TURN_OFF,
+      action: CommandProcessor.CMD_TURN_OFF,
       deviceId,
       meta: opts,
     }), mqtt.QoS.AtLeastOnce);
@@ -34,11 +30,11 @@ class MqttDeviceService extends DeviceService {
 
   async getStatus(deviceId, opts = {}) {
     this.mqttClient.publish(process.env.MQTT_COMMAND_TOPIC, JSON.stringify({
-      action: CMD_STATUS,
+      action: CommandProcessor.CMD_STATUS,
       deviceId,
       meta: opts,
     }), mqtt.QoS.AtLeastOnce);
   }
 }
 
-module.exports = MqttDeviceService;
+export default MqttDeviceService;

@@ -1,5 +1,4 @@
-const logger = require('roarr').Roarr;
-const { v4: uuidv4 } = require('uuid');
+import { v4 as uuidv4 } from "uuid";
 
 // Timeout of 1 minute
 const PENDING_TIMEOUT = 600000;
@@ -60,4 +59,4 @@ class CommandProcessor {
   }
 }
 
-module.exports = CommandProcessor;
+export default CommandProcessor;

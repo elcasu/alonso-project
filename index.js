@@ -1,26 +1,12 @@
-require('dotenv').config();
-const TelegramBot = require('node-telegram-bot-api');
-const MqttDeviceService = require("./adapters/mqttDeviceService");
-const TelegramNotifier = require("./adapters/telegramNotifier");
-const CommandProcessor = require("./core/commands");
-const setupTelegram = require("./interfaces/telegramListener");
-const MqttClient = require("./core/mqttClient");
+import dotenv from "dotenv";
+import TelegramBot from "node-telegram-bot-api";
+import MqttDeviceService from "./adapters/mqttDeviceService.js";
+import TelegramNotifier from "./adapters/telegramNotifier.js";
+import CommandProcessor from "./core/commands.js";
+import setupTelegram from "./interfaces/telegramListener.js";
+import MqttClient from "./core/mqttClient.js";
 
-//   const configBuilder = iot.AwsIotMqttConnectionConfigBuilder
-//     .new_mtls_builder_from_path(
-//       './aws_keys/AlonsoProject.cert.pem',
-//       './aws_keys/AlonsoProject.private.key',
-//     );
-// 
-//   configBuilder.with_certificate_authority_from_path(
-//     undefined,
-//     './aws_keys/root-CA.pem'
-//   );
-// 
-//   configBuilder.with_clean_session(false);
-//   configBuilder.with_client_id(`alonso-client-${Date.now()}`);
-//   configBuilder.with_endpoint('a2vgzm7r9iz6c8-ats.iot.us-east-2.amazonaws.com');
-
+dotenv.config();
 
 async function main() {
   const mqttClient = new MqttClient({

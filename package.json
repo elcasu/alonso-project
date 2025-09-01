@@ -2,6 +2,7 @@
   "name": "alonso-bot",
   "version": "1.0.0",
   "description": "Command & Control system for home",
+  "type": "module",
   "main": "index.js",
   "directories": {
     "lib": "lib"

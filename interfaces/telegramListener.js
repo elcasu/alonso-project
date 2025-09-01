@@ -1,5 +1,4 @@
-const logger = require('roarr').Roarr;
-const { parseMessage } = require("../lib/parse-input");
+import { parseMessage } from "../lib/parse-input.js";
 
 async function setupTelegram(bot, commandProcessor) {
   bot.on('message', async(msg) => {
@@ -12,9 +11,9 @@ async function setupTelegram(bot, commandProcessor) {
       const context = { userId: chatId };
       commandProcessor.handle(command, context);
     } catch(err) {
-      logger.error(`Telegram listener error: ${err}`)
+      console.error(`Telegram listener error: ${err}`)
     }
   });
 }
 
-module.exports = setupTelegram;
+export default setupTelegram;

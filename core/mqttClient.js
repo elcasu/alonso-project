@@ -1,4 +1,4 @@
-const { iot, mqtt } = require('aws-crt');
+import { iot, mqtt } from "aws-crt";
 
 class MqttClient {
   constructor({ endpoint, certFile, privateFile, rootCaFile }) {
@@ -32,4 +32,4 @@ class MqttClient {
   }
 }
 
-module.exports = MqttClient;
+export default MqttClient;

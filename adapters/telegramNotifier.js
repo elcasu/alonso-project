@@ -1,5 +1,4 @@
-const logger = require('roarr').Roarr;
-const { Notifier } = require("../core/ports");
+import { Notifier } from "../core/ports.js";
 
 class TelegramNotifier extends Notifier {
   constructor(bot) {
@@ -12,9 +11,9 @@ class TelegramNotifier extends Notifier {
     try {
       await this.bot.sendMessage(userId, text);
     } catch (err) {
-      logger.error("Telegram send error: ", err);
+      console.error("Telegram send error: ", err);
     }
   }
 }
 
-module.exports = TelegramNotifier;
+export default TelegramNotifier;

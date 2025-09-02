@@ -37,7 +37,7 @@ class CommandProcessor {
         await this.deviceService.getStatus(command.deviceId, { requestId: reqId });
         break;
       default:
-        throw new Error("Unknown command");
+        console.error("Unknown command");
     }
     return promise;
   }
@@ -51,6 +51,9 @@ class CommandProcessor {
       }
       entry.resolve(payload);
       this.pending.delete(requestId);
+
+      console.log('ENTRY ---------->>>', entry)
+      console.log('===================>>', payload.status);
 
       if (entry.context && entry.context.userId) {
         this.notifier.sendMessage(entry.context.userId, responses[payload.status]);

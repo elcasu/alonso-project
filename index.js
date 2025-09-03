@@ -3,8 +3,9 @@ import TelegramBot from "node-telegram-bot-api";
 import MqttDeviceService from "./adapters/mqttDeviceService.js";
 import TelegramNotifier from "./adapters/telegramNotifier.js";
 import CommandProcessor from "./core/commands.js";
-import setupTelegram from "./interfaces/telegramListener.js";
 import MqttClient from "./core/mqttClient.js";
+import setupTelegram from "./interfaces/telegramListener.js";
+import setupRest from "./interfaces/restListener.js";
 
 dotenv.config();
 
@@ -40,6 +41,7 @@ async function main() {
   });
 
   setupTelegram(bot, processor);
+  setupRest({ port: process.env.PORT || 9600 }, processor);
 }
 
 main().catch((err) => {
